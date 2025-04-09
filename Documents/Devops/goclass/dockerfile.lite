@@ -1,0 +1,24 @@
+FROM golang:1.24.2 AS build-stage
+
+WORKDIR /app
+
+COPY go.mod ./
+
+RUN go mod download
+
+COPY webform.go ./
+
+RUN go build -o /main
+
+FROM gcr.io/distroless/base-debian11 AS build-release-stage
+
+WORKDIR /
+
+COPY --from=build-stage /main /main
+
+EXPOSE 8080
+
+USER nonroot:nonroot
+
+CMD [ "/main" ]
+
